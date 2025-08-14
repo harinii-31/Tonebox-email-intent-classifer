@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Analysis Results - ToneBox</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #6c7a89 0%, #434a54 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: rgba(67, 74, 84, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 1.5rem;
+        }
+        
+        .tonebox-logo {
+            background: white;
+            color: #434a54;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 12px;
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin: 2rem auto;
+            max-width: 1200px;
+            overflow: hidden;
+        }
+        
+        .results-header {
+            background: linear-gradient(135deg, #434a54, #6c7a89);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        
+        .results-header h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+        }
+        
+        .results-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .summary-stats {
+            padding: 3rem 2rem;
+            background: white;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(108, 122, 137, 0.1);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #6c7a89;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+        
+        .stat-percentage {
+            color: #8e9aaf;
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+        
+        .email-results-section {
+            padding: 0 2rem 3rem;
+            background: white;
+        }
+        
+        .section-title {
+            color: #434a54;
+            font-size: 1.8rem;
+            font-weight: 300;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .email-card {
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(108, 122, 137, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .email-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--accent-color);
+        }
+        
+        .email-card.safe {
+            --accent-color: #2ecc71;
+        }
+        
+        .email-card.rude {
+            --accent-color: #f39c12;
+        }
+        
+        .email-card.toxic {
+            --accent-color: #e74c3c;
+        }
+        
+        .email-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .email-subject {
+            font-weight: 600;
+            color: #434a54;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .email-from {
+            color: #8e9aaf;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .email-body {
+            background: rgba(248, 249, 250, 0.8);
+            padding: 1.5rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid rgba(108, 122, 137, 0.1);
+        }
+        
+        .badge-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge-safe {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        
+        .badge-rude {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+        
+        .badge-toxic {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .btn-tonebox {
+            background: linear-gradient(135deg, #434a54, #6c7a89);
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 2rem;
+            color: white;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-tonebox:hover {
+            background: linear-gradient(135deg, #6c7a89, #434a54);
+            transform: translateY(-2px);
+            color: white;
+            box-shadow: 0 10px 20px rgba(67, 74, 84, 0.3);
+        }
+        
+        .btn-secondary-tonebox {
+            background: transparent;
+            border: 2px solid #434a54;
+            color: #434a54;
+            border-radius: 25px;
+            padding: 0.75rem 2rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-secondary-tonebox:hover {
+            background: #434a54;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(67, 74, 84, 0.2);
+        }
+        
+        .action-buttons {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        }
+        
+        .navbar .btn {
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar .btn:hover {
+            transform: translateY(-1px);
+        }
+        
+        /* Scrollbar styling */
+        .email-body::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .email-body::-webkit-scrollbar-track {
+            background: rgba(108, 122, 137, 0.1);
+            border-radius: 3px;
+        }
+        
+        .email-body::-webkit-scrollbar-thumb {
+            background: rgba(108, 122, 137, 0.3);
+            border-radius: 3px;
+        }
+        
+        .email-body::-webkit-scrollbar-thumb:hover {
+            background: rgba(108, 122, 137, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <div class="tonebox-logo">TB</div>
+                Email Analysis Results
+            </span>
+            <div>
+                <a href="{{ url_for('analytics_dashboard') }}" class="btn btn-outline-light btn-sm me-2">
+                    <i class="fas fa-chart-bar me-1"></i>View Analytics
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-sm me-2">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                </a>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="main-container">
+            <!-- Results Header -->
+            <div class="results-header">
+                <h1><i class="fas fa-search me-3"></i>Email Analysis Complete</h1>
+                <p>Successfully analyzed {{ total_count }} emails</p>
+            </div>
+
+            <!-- Summary Statistics -->
+            <div class="summary-stats">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-number text-info">{{ total_count }}</div>
+                            <div class="stat-label">Total Emails</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-number text-success">{{ safe_count }}</div>
+                            <div class="stat-label">Safe Emails</div>
+                            <div class="stat-percentage">{{ "%.1f"|format((safe_count/total_count*100) if total_count > 0 else 0) }}%</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-number text-warning">{{ rude_count }}</div>
+                            <div class="stat-label">Rude Emails</div>
+                            <div class="stat-percentage">{{ "%.1f"|format((rude_count/total_count*100) if total_count > 0 else 0) }}%</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-number text-danger">{{ toxic_count }}</div>
+                            <div class="stat-label">Toxic Emails</div>
+                            <div class="stat-percentage">{{ "%.1f"|format((toxic_count/total_count*100) if total_count > 0 else 0) }}%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Results -->
+            <div class="email-results-section">
+                <h3 class="section-title"><i class="fas fa-list me-2"></i>Email Classification Results</h3>
+                
+                {% for email in emails %}
+                <div class="email-card {{ email.label.lower() }}">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="flex-grow-1">
+                            <div class="email-subject">{{ email.subject }}</div>
+                            <div class="email-from"><i class="fas fa-user me-1"></i>{{ email.from }}</div>
+                        </div>
+                        <div>
+                            {% if email.label == 'Safe' %}
+                                <span class="badge-status badge-safe">{{ email.label }}</span>
+                            {% elif email.label == 'Rude' %}
+                                <span class="badge-status badge-rude">{{ email.label }}</span>
+                            {% elif email.label == 'Toxic' %}
+                                <span class="badge-status badge-toxic">{{ email.label }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="email-body">
+                        {{ email.body }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="{{ url_for('analytics_dashboard') }}" class="btn-tonebox me-3">
+                    <i class="fas fa-chart-bar me-2"></i>View Detailed Analytics
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="btn-secondary-tonebox">
+                    <i class="fas fa-plus me-2"></i>Analyze More Emails
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToneBox - Email Analytics Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            --tonebox-blue: #6c757d;
+            --tonebox-dark: #2C3E50;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --info-color: #3498db;
+            --light-bg: #f8f9fa;
+            --card-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--tonebox-dark) !important;
+        }
+
+        .tonebox-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* Main Container */
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin: 2rem auto;
+            max-width: 1400px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        /* Dashboard Header */
+        .dashboard-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 3rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transform: translate(100px, -100px);
+        }
+
+        .dashboard-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            transform: translate(-50px, 50px);
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+
+        .header-meta {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Metric Cards */
+        .metric-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .metric-number {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .metric-label {
+            color: #6c757d;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-description {
+            color: #8e9aaf;
+            font-size: 0.85rem;
+        }
+
+        .metric-icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+            color: var(--tonebox-blue);
+        }
+
+        /* Status Badges */
+        .status-excellent {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-align: center;
+            font-weight: 600;
+            margin: 2rem 0;
+        }
+
+        .status-moderate {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-align: center;
+            font-weight: 600;
+            margin: 2rem 0;
+        }
+
+        .status-critical {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-align: center;
+            font-weight: 600;
+            margin: 2rem 0;
+        }
+
+        /* Chart Containers */
+        .chart-container {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--tonebox-dark);
+            display: flex;
+            align-items: center;
+        }
+
+        /* Progress Bars */
+        .progress-modern {
+            height: 12px;
+            border-radius: 10px;
+            background: #f1f3f4;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-bar-modern {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1.5s ease;
+            position: relative;
+            background: var(--primary-gradient);
+        }
+
+        .progress-bar-modern.success {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+        }
+
+        .progress-bar-modern.warning {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+        }
+
+        .progress-bar-modern.danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        /* Insight Cards */
+        .insight-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .insight-item {
+            background: rgba(108, 117, 125, 0.05);
+            border-left: 4px solid var(--tonebox-blue);
+            padding: 1rem 1.5rem;
+            margin: 0.5rem 0;
+            border-radius: 8px;
+        }
+
+        /* Tables */
+        .table-modern {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .table-modern th {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+
+        .table-modern td {
+            padding: 1.2rem;
+            border: none;
+            border-bottom: 1px solid #f1f3f4;
+            vertical-align: middle;
+        }
+
+        /* Buttons */
+        .btn-tonebox {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 50px;
+            padding: 1rem 2.5rem;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+
+        .btn-tonebox:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .btn-outline-tonebox {
+            border: 2px solid var(--tonebox-blue);
+            color: var(--tonebox-blue);
+            background: transparent;
+            border-radius: 50px;
+            padding: 1rem 2.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+
+        .btn-outline-tonebox:hover {
+            background: var(--tonebox-blue);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Badge Styles */
+        .badge-professional {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .badge-unprofessional {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .badge-hostile {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* Health Score Circle */
+        .health-score-container {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .health-score-circle {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 1rem;
+            position: relative;
+        }
+
+        .health-score-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .health-score-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 1rem;
+                border-radius: 16px;
+            }
+            
+            .dashboard-header {
+                padding: 2rem 1rem;
+            }
+            
+            .header-title {
+                font-size: 2rem;
+            }
+            
+            .metric-number {
+                font-size: 2.2rem;
+            }
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-up {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Additional ToneBox Styling */
+        .tonebox-accent {
+            color: var(--tonebox-blue);
+        }
+
+        .tonebox-bg-light {
+            background: rgba(90, 122, 138, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <div class="tonebox-logo">TB</div>
+                ToneBox Analytics
+            </a>
+            <div class="d-flex">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-tonebox btn-sm me-2">
+                    <i class="fas fa-arrow-left me-1"></i>Dashboard
+                </a>
+                <a href="{{ url_for('clear_analysis') }}" class="btn btn-outline-warning btn-sm me-2">
+                    <i class="fas fa-refresh me-1"></i>Clear
+                </a>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">
+                    <i class="fas fa-sign-out-alt me-1"></i>Sign Out
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container fade-in">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div class="header-content">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="header-title">
+                            <i class="fas fa-chart-line me-3"></i>Email Intelligence Dashboard
+                        </h1>
+                        <p class="header-subtitle">
+                            Advanced sentiment analysis and communication monitoring
+                        </p>
+                        <div class="header-meta">
+                            <i class="fas fa-calendar me-2"></i>Analysis Date: {{ search_date | default('Today') }} | 
+                            <i class="fas fa-clock me-2"></i>Generated: {{ analysis_date | default('Now') }}
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="text-white">
+                            <div class="display-6 fw-bold">{{ total_emails }}</div>
+                            <div class="fs-5">Communications Analyzed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid p-4">
+            <!-- Executive Summary -->
+            {% if total_emails > 0 %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    {% set threat_percentage = ((rude_emails + toxic_emails) / total_emails * 100) if total_emails > 0 else 0 %}
+                    {% if threat_percentage < 10 %}
+                        <div class="status-excellent slide-up">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Communication Health: EXCELLENT</strong> - {{ "%.1f"|format(threat_percentage) }}% concerning content detected
+                        </div>
+                    {% elif threat_percentage < 30 %}
+                        <div class="status-moderate slide-up">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Communication Health: MODERATE</strong> - {{ "%.1f"|format(threat_percentage) }}% concerning content detected
+                        </div>
+                    {% else %}
+                        <div class="status-critical slide-up">
+                            <i class="fas fa-times-circle me-2"></i>
+                            <strong>Communication Health: CRITICAL</strong> - {{ "%.1f"|format(threat_percentage) }}% concerning content detected
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Key Metrics Grid -->
+            <div class="row mb-4">
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="metric-card slide-up">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="metric-number">{{ total_emails }}</div>
+                                <div class="metric-label">Total Communications</div>
+                                <div class="metric-description">Successfully processed and analyzed</div>
+                            </div>
+                            <div class="metric-icon">
+                                <i class="fas fa-envelope-open-text"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="metric-card slide-up">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="metric-number text-success">{{ safe_emails }}</div>
+                                <div class="metric-label">Professional Communications</div>
+                                <div class="metric-description">
+                                    {{ "%.1f"|format((safe_emails/total_emails*100) if total_emails > 0 else 0) }}% - Meets all standards
+                                </div>
+                            </div>
+                            <div class="metric-icon text-success">
+                                <i class="fas fa-shield-check"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="metric-card slide-up">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="metric-number text-warning">{{ rude_emails }}</div>
+                                <div class="metric-label">Unprofessional Content</div>
+                                <div class="metric-description">
+                                    {{ "%.1f"|format((rude_emails/total_emails*100) if total_emails > 0 else 0) }}% - Requires attention
+                                </div>
+                            </div>
+                            <div class="metric-icon text-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="metric-card slide-up">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="metric-number text-danger">{{ toxic_emails }}</div>
+                                <div class="metric-label">Hostile Communications</div>
+                                <div class="metric-description">
+                                    {{ "%.1f"|format((toxic_emails/total_emails*100) if total_emails > 0 else 0) }}% - Immediate action required
+                                </div>
+                            </div>
+                            <div class="metric-icon text-danger">
+                                <i class="fas fa-skull-crossbones"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row mb-4">
+                <!-- Distribution Chart -->
+                <div class="col-lg-6 mb-4">
+                    <div class="chart-container slide-up">
+                        <h5 class="chart-title">
+                            <i class="fas fa-chart-pie me-2 tonebox-accent"></i>Communication Distribution
+                        </h5>
+                        <canvas id="distributionChart" height="300"></canvas>
+                    </div>
+                </div>
+
+                <!-- Progress Analysis -->
+                <div class="col-lg-6 mb-4">
+                    <div class="chart-container slide-up">
+                        <h5 class="chart-title">
+                            <i class="fas fa-chart-bar me-2 tonebox-accent"></i>Detailed Analysis
+                        </h5>
+                        
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span><i class="fas fa-shield-check text-success me-2"></i>Professional Standards</span>
+                                <span><strong>{{ safe_emails }}/{{ total_emails }}</strong></span>
+                            </div>
+                            <div class="progress-modern">
+                                <div class="progress-bar-modern success" 
+                                     style="width: {{ (safe_emails/total_emails*100) if total_emails > 0 else 0 }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span><i class="fas fa-flag text-warning me-2"></i>Policy Violations (Minor)</span>
+                                <span><strong>{{ rude_emails }}/{{ total_emails }}</strong></span>
+                            </div>
+                            <div class="progress-modern">
+                                <div class="progress-bar-modern warning" 
+                                     style="width: {{ (rude_emails/total_emails*100) if total_emails > 0 else 0 }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span><i class="fas fa-ban text-danger me-2"></i>Serious Violations</span>
+                                <span><strong>{{ toxic_emails }}/{{ total_emails }}</strong></span>
+                            </div>
+                            <div class="progress-modern">
+                                <div class="progress-bar-modern danger" 
+                                     style="width: {{ (toxic_emails/total_emails*100) if total_emails > 0 else 0 }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insights and Health Score Row -->
+            <div class="row mb-4">
+                <div class="col-lg-8">
+                    <div class="insight-card slide-up">
+                        <h5 class="mb-4">
+                            <i class="fas fa-lightbulb me-2 tonebox-accent"></i>Key Insights & Recommendations
+                        </h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="insight-item">
+                                    <strong>Communication Compliance:</strong><br>
+                                    {{ "%.1f"|format((safe_emails/total_emails*100) if total_emails > 0 else 0) }}% of communications meet professional standards
+                                </div>
+                                <div class="insight-item">
+                                    <strong>Training Requirements:</strong><br>
+                                    {% if rude_emails + toxic_emails > 0 %}
+                                    {{ rude_emails + toxic_emails }} individuals need communication coaching
+                                    {% else %}
+                                    No immediate training requirements identified
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="insight-item">
+                                    <strong>Risk Assessment:</strong><br>
+                                    {% if toxic_emails == 0 and rude_emails == 0 %}
+                                    Excellent communication culture maintained
+                                    {% elif toxic_emails == 0 %}
+                                    Minor policy violations - coaching recommended
+                                    {% else %}
+                                    Serious violations require immediate HR attention
+                                    {% endif %}
+                                </div>
+                                <div class="insight-item">
+                                    <strong>Next Actions:</strong><br>
+                                    {% if toxic_emails > 0 %}
+                                    Urgent disciplinary review required
+                                    {% elif rude_emails > 0 %}
+                                    Performance improvement plans recommended
+                                    {% else %}
+                                    Continue monitoring and positive reinforcement
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="chart-container slide-up">
+                        <h5 class="chart-title">
+                            <i class="fas fa-heartbeat me-2 tonebox-accent"></i>Health Score
+                        </h5>
+                        <div class="health-score-container">
+                            <div class="health-score-circle">
+                                <canvas id="healthGauge"></canvas>
+                                <div class="health-score-text">
+                                    <div class="health-score-number">
+                                        {{ "%.0f"|format((safe_emails/total_emails*100) if total_emails > 0 else 0) }}
+                                    </div>
+                                    <small class="text-muted">Score</small>
+                                </div>
+                            </div>
+                            {% set health_score = (safe_emails/total_emails*100) if total_emails > 0 else 0 %}
+                            {% if health_score >= 90 %}
+                            <div class="badge badge-professional">Excellent Culture</div>
+                            {% elif health_score >= 75 %}
+                            <div class="badge bg-primary">Good Standards</div>
+                            {% elif health_score >= 60 %}
+                            <div class="badge badge-unprofessional">Needs Improvement</div>
+                            {% else %}
+                            <div class="badge badge-hostile">Critical Issues</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Table -->
+            {% if total_emails > 0 %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="table-modern slide-up">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Classification</th>
+                                    <th>Count</th>
+                                    <th>Percentage</th>
+                                    <th>Risk Level</th>
+                                    <th>Action Required</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <span class="badge badge-professional me-2">Professional</span>
+                                        Meets organizational standards
+                                    </td>
+                                    <td><strong>{{ safe_emails }}</strong></td>
+                                    <td><strong>{{ "%.1f"|format((safe_emails/total_emails*100) if total_emails > 0 else 0) }}%</strong></td>
+                                    <td><span class="badge bg-success">No Risk</span></td>
+                                    <td><span class="text-success">Continue monitoring</span></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <span class="badge badge-unprofessional me-2">Unprofessional</span>
+                                        Minor policy violations
+                                    </td>
+                                    <td><strong>{{ rude_emails }}</strong></td>
+                                    <td><strong>{{ "%.1f"|format((rude_emails/total_emails*100) if total_emails > 0 else 0) }}%</strong></td>
+                                    <td><span class="badge bg-warning">Medium Risk</span></td>
+                                    <td><span class="text-warning">Training required</span></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <span class="badge badge-hostile me-2">Hostile</span>
+                                        Serious violations
+                                    </td>
+                                    <td><strong>{{ toxic_emails }}</strong></td>
+                                    <td><strong>{{ "%.1f"|format((toxic_emails/total_emails*100) if total_emails > 0 else 0) }}%</strong></td>
+                                    <td><span class="badge bg-danger">High Risk</span></td>
+                                    <td><span class="text-danger">Immediate HR review</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="text-center my-5">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-ton
